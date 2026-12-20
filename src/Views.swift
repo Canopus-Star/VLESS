@@ -24,12 +24,14 @@ struct PressScaleStyle: ButtonStyle {
 
 struct ContentView: View {
     @EnvironmentObject var model: AppModel
-    private var _drift = State(initialValue: false)
+    // NOTE: `_foo` storage must stay internal (not private) so the synthesized memberwise
+    // initializer is internal on every Swift toolchain (needed by `View(arg:)` call sites).
+    var _drift = State(initialValue: false)
     private var drift: Bool {
         get { _drift.wrappedValue }
         nonmutating set { _drift.wrappedValue = newValue }
     }
-    private var _showAdd = State(initialValue: false)
+    var _showAdd = State(initialValue: false)
     private var showAdd: Bool {
         get { _showAdd.wrappedValue }
         nonmutating set { _showAdd.wrappedValue = newValue }
@@ -254,7 +256,7 @@ struct ContentView: View {
 
 struct StatusPill: View {
     let status: ConnStatus
-    private var _pulse = State(initialValue: false)
+    var _pulse = State(initialValue: false)
     private var pulse: Bool {
         get { _pulse.wrappedValue }
         nonmutating set { _pulse.wrappedValue = newValue }
@@ -323,22 +325,22 @@ struct NodeRow: View {
     let onDelete: () -> Void
     let onPin: () -> Void
 
-    private var _offset = State(initialValue: CGFloat(0))
+    var _offset = State(initialValue: CGFloat(0))
     private var offset: CGFloat {
         get { _offset.wrappedValue }
         nonmutating set { _offset.wrappedValue = newValue }
     }
-    private var _isOpen = State(initialValue: false)
+    var _isOpen = State(initialValue: false)
     private var isOpen: Bool {
         get { _isOpen.wrappedValue }
         nonmutating set { _isOpen.wrappedValue = newValue }
     }
-    private var _axisLock = State<AxisLock?>(initialValue: nil)
+    var _axisLock = State<AxisLock?>(initialValue: nil)
     private var axisLock: AxisLock? {
         get { _axisLock.wrappedValue }
         nonmutating set { _axisLock.wrappedValue = newValue }
     }
-    private var _hovering = State(initialValue: false)
+    var _hovering = State(initialValue: false)
     private var hovering: Bool {
         get { _hovering.wrappedValue }
         nonmutating set { _hovering.wrappedValue = newValue }
@@ -676,12 +678,12 @@ struct SpeedChip: View {
 struct AddNodeSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    private var _link = State(initialValue: "")
+    var _link = State(initialValue: "")
     private var link: String {
         get { _link.wrappedValue }
         nonmutating set { _link.wrappedValue = newValue }
     }
-    private var _errorText = State<String?>(initialValue: nil)
+    var _errorText = State<String?>(initialValue: nil)
     private var errorText: String? {
         get { _errorText.wrappedValue }
         nonmutating set { _errorText.wrappedValue = newValue }
