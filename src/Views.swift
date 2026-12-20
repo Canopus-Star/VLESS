@@ -349,7 +349,7 @@ struct NodeRow: View {
     private let actionWidth: CGFloat = 142
     private let rowHeight: CGFloat = 68
 
-    private enum AxisLock { case horizontal, vertical }
+    enum AxisLock { case horizontal, vertical }
 
     private var progress: CGFloat {
         min(1, max(0, -offset / actionWidth))
