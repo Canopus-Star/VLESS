@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          swiftc --version
+          sw_vers
+
+      - name: Build universal app
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/build.sh
+
+      - name: Smoke test VLESS link parser
+        run: |
+          ./build/vlcli parse 'vless://00000000-0000-0000-0000-000000000000@example.com:443?encryption=none&security=tls&sni=example.com&fp=chrome&type=ws&host=example.com&path=%2Fws#Demo_Example' | grep -q 'Demo_Example example.com 443'
+          echo "parser test passed"
+
+      - name: Verify signature and architectures
+        run: |
+          codesign --verify --deep --strict "dist/VLESS代理.app"
+          lipo -archs "dist/VLESS代理.app/Contents/MacOS/VLESSProxy"
+
+      - name: Package artifact
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent "dist/VLESS代理.app" "dist/VLESSProxy-macOS-universal.zip"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VLESSProxy-macOS-universal
+          path: dist/VLESSProxy-macOS-universal.zip
+
+      - name: Create GitHub Release (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/VLESSProxy-macOS-universal.zip
+          generate_release_notes: true

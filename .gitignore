@@ -1,0 +1,20 @@
+# 构建产物
+build/
+dist/
+*.app
+*.zip
+
+# macOS
+.DS_Store
+._*
+
+# Xcode / SwiftPM（如后续引入）
+.swiftpm/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
