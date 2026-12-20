@@ -6,6 +6,7 @@ enum ConnStatus: Equatable {
     case disconnected
     case connecting
     case connected
+    case disconnecting
     case failed
 }
 
@@ -161,7 +162,7 @@ final class AppModel: ObservableObject {
         guard !busy else { return }
         busy = true
         withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
-            status = .connecting
+            status = .disconnecting
             statusDetail = "正在断开…"
         }
         DispatchQueue.global(qos: .userInitiated).async {

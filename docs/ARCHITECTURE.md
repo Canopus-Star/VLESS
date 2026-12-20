@@ -29,7 +29,7 @@
 | 文件 | 职责 |
 |---|---|
 | `Models.swift` | `ProxyNode` 数据结构；`parseVLESS(_:)` 解析分享链接（uuid / host / port / sni / ws host / path / fp / flow / 备注名） |
-| `Core.swift` | `XrayCore`：`writeConfig` 生成完整 Xray 配置；`connect/disconnect` 生命周期与回滚；`setProxy` 调用 `networksetup`；`speedTest` 3 次探测；`ensureBinary` 下载核心；`prepareTerminalScript` 生成终端脚本 |
+| `Core.swift` | `XrayCore`：`writeConfig` 生成完整 Xray 配置；`connect/disconnect` 生命周期与回滚；`setProxy` 调用 `networksetup`；`speedTest` 复用连接 3 次请求取稳态延迟；`ensureBinary` 下载核心；`prepareTerminalScript` 生成终端脚本 |
 | `AppModel.swift` | `@Published` 状态（nodes / selectedID / status / speed / isTesting / busy），连接、断开、测速、终端连接、外部状态轮询、退出清理 |
 | `Views.swift` | `ContentView`、`StatusPill`、`NodeRow`（自定义左滑手势）、`SwipeActionButton`、`PrimaryButton`、`SecondaryButton`、`SpeedChip`、`AddNodeSheet` 及配色 `Palette` |
 | `VLESSProxyApp.swift` | `@main` App 入口；`AppDelegate` 负责退出时断开代理；`WindowDragArea` 让隐藏标题栏窗口可拖动 |

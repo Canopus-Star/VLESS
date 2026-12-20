@@ -232,23 +232,29 @@ struct ContentView: View {
         switch model.status {
         case .connected: return "断开连接"
         case .connecting: return "连接中…"
+        case .disconnecting: return "断开中…"
         default: return "开始连接"
         }
     }
 
     private var primaryIcon: String {
-        model.status == .connected ? "power" : "bolt.fill"
+        switch model.status {
+        case .connected, .disconnecting: return "power"
+        default: return "bolt.fill"
+        }
     }
 
     private var primaryColors: [Color] {
-        if model.status == .connected {
+        switch model.status {
+        case .connected, .disconnecting:
             return [Color(red: 1.0, green: 0.42, blue: 0.45), Color(red: 0.90, green: 0.22, blue: 0.40)]
+        default:
+            return [Palette.accentA, Palette.accentB]
         }
-        return [Palette.accentA, Palette.accentB]
     }
 
     private var primaryLoading: Bool {
-        model.status == .connecting || model.busy
+        model.status == .connecting || model.status == .disconnecting || model.busy
     }
 }
 
@@ -264,7 +270,7 @@ struct StatusPill: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            if status == .connecting {
+            if status == .connecting || status == .disconnecting {
                 ProgressView()
                     .controlSize(.mini)
                     .tint(tint)
@@ -295,6 +301,7 @@ struct StatusPill: View {
         case .disconnected: return "未连接"
         case .connecting: return "连接中"
         case .connected: return "已连接"
+        case .disconnecting: return "断开中"
         case .failed: return "连接失败"
         }
     }
@@ -302,7 +309,7 @@ struct StatusPill: View {
     private var tint: Color {
         switch status {
         case .disconnected: return Color.white.opacity(0.62)
-        case .connecting: return Palette.amber
+        case .connecting, .disconnecting: return Palette.amber
         case .connected: return Palette.green
         case .failed: return Palette.red
         }

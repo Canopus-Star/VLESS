@@ -307,14 +307,29 @@ enum XrayCore {
         probeOnce()
     }
 
+    /// Measures steady-state latency the way mobile clients report it:
+    /// one curl process issues 3 sequential requests over ONE reused proxy tunnel.
+    /// The first request includes TCP + TLS + WS handshakes (cold start), so only the
+    /// 2nd and 3rd samples (connection reused) reflect the real round-trip latency.
     static func speedTest() -> (ok: Bool, samples: [Double]) {
-        var samples: [Double] = []
-        for _ in 0..<3 {
-            let r = probeOnce()
-            if r.ok { samples.append(r.seconds) }
-            Thread.sleep(forTimeInterval: 0.15)
+        let url = "https://www.google.com/generate_204"
+        let r = shell("/usr/bin/curl", [
+            "-sS", "-m", "20",
+            "-x", "http://\(mixedAddress):\(port)",
+            "-o", "/dev/null", "-o", "/dev/null", "-o", "/dev/null",
+            "-w", "%{http_code} %{time_total}\n",
+            url, url, url
+        ])
+        guard r.code == 0 else { return (false, []) }
+        let lines = r.output.split(separator: "\n").map(String.init)
+        guard lines.count == 3 else { return (false, []) }
+        var all: [Double] = []
+        for line in lines {
+            let parts = line.split(separator: " ")
+            guard parts.count == 2, parts[0] == "204", let t = Double(parts[1]) else { return (false, []) }
+            all.append(t)
         }
-        return (!samples.isEmpty, samples)
+        return (true, Array(all.dropFirst()))
     }
 
     // MARK: - Terminal connect
