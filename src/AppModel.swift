@@ -34,6 +34,9 @@ final class AppModel: ObservableObject {
     // MARK: - Init / persistence
 
     init() {
+        // Clean up legacy launchd auto-start (old builds) so "断开连接" is final.
+        XrayCore.removeLegacyLaunchAgent()
+        Thread.sleep(forTimeInterval: 0.2)
         if let saved = XrayCore.loadNodes() {
             nodes = saved
         }
