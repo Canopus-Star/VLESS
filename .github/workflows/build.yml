@@ -26,7 +26,16 @@ jobs:
       - name: Build universal app
         run: |
           chmod +x scripts/*.sh
-          ./scripts/build.sh
+          set +e
+          ./scripts/build.sh 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "Build failed with exit code $status"
+            grep -n -E "error:|fatal error|cannot|failed" build.log | head -20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$status"
+          fi
 
       - name: Smoke test VLESS link parser
         run: |

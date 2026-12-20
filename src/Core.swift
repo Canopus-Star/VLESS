@@ -85,15 +85,12 @@ enum XrayCore {
     }
 
     static var coreDownloadURL: String {
-        var uts = utsname()
-        uname(&uts)
-        let machine = withUnsafePointer(to: &uts.machine) {
-            $0.withMemoryRebound(to: CChar.self, capacity: Int(_SYS_NAMELEN)) {
-                String(cString: $0)
-            }
-        }
-        let arch = machine == "x86_64" ? "macos-64" : "macos-arm64-v8a"
-        return "https://github.com/XTLS/Xray-core/releases/download/\(xrayVersion)/Xray-\(arch).zip"
+        #if arch(x86_64)
+        let asset = "Xray-macos-64.zip"
+        #else
+        let asset = "Xray-macos-arm64-v8a.zip"
+        #endif
+        return "https://github.com/XTLS/Xray-core/releases/download/\(xrayVersion)/\(asset)"
     }
 
     /// Downloads the official Xray-core release into Application Support when missing.
