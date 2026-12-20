@@ -33,8 +33,8 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/<your-github-username>/vless-proxy-macos.git
-cd vless-proxy-macos
+git clone https://github.com/Canopus-Star/VLESS.git
+cd VLESS
 make install          # 编译并安装到 /Applications（无权限时自动改为 ~/Applications）
 ```
 
@@ -204,3 +204,5 @@ A：可以，构建产物为 `arm64 + x86_64` 通用二进制（见 `scripts/bui
 ## 许可证
 
 [MIT](LICENSE) © VLESS Proxy contributors
+
+[![GitHub](https://img.shields.io/badge/GitHub-Canopus--Star%2FVLESS-181717?logo=github&logoColor=white)](https://github.com/Canopus-Star/VLESS)
